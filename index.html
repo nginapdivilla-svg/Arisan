@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arisan Ngin apdiv illa 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .spinning {
+            animation: spin 0.1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: scale(1); filter: blur(0px); }
+            50% { transform: scale(1.05); filter: blur(2px); }
+            100% { transform: scale(1); filter: blur(0px); }
+        }
+
+        .confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        #report-card {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <div id="app" class="max-w-md mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative overflow-x-hidden">
+        
+        <!-- Header -->
+        <header class="bg-indigo-950 text-white p-6 rounded-b-[3.5rem] shadow-xl relative">
+            <div class="text-center py-2">
+                <p class="text-5xl font-black tracking-[0.1em] text-white mb-2 uppercase italic">ARISAN</p>
+                <h1 class="text-xl font-bold tracking-[0.3em] text-indigo-300 leading-none uppercase mb-2">NGIN APDIV ILLA</h1>
+                <p class="text-[9px] opacity-50 uppercase tracking-[0.5em] font-bold">Periode 2026</p>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-2 mt-4">
+                <div class="bg-white/10 p-2.5 rounded-2xl text-center border border-white/5 backdrop-blur-md">
+                    <p class="text-[8px] uppercase font-bold text-indigo-300">Total</p>
+                    <p class="text-base font-black" id="stat-total">0</p>
+                </div>
+                <div class="bg-white/10 p-2.5 rounded-2xl text-center border border-white/5 backdrop-blur-md">
+                    <p class="text-[8px] uppercase font-bold text-indigo-300">Keluar</p>
+                    <p class="text-base font-black" id="stat-won">0</p>
+                </div>
+                <div class="bg-white/10 p-2.5 rounded-2xl text-center border border-white/5 backdrop-blur-md">
+                    <p class="text-[8px] uppercase font-bold text-indigo-300">Sisa</p>
+                    <p class="text-base font-black" id="stat-rem">0</p>
+                </div>
+            </div>
+            
+            <button onclick="toggleAdmin()" class="absolute top-5 right-5 text-white p-2 bg-white/10 rounded-full hover:bg-white/20 active:scale-90 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- Main Body -->
+        <main class="flex-1 p-6 space-y-8 overflow-y-auto">
+            <div id="status-display" class="text-center">
+                <p class="text-slate-400 font-black uppercase text-[11px] tracking-[0.5em] mb-1">Bulan Ke-</p>
+                <p class="text-8xl font-black text-indigo-950 leading-none" id="current-month">1</p>
+            </div>
+
+            <div id="finish-message" class="hidden text-center py-4 bg-indigo-50 rounded-3xl border-2 border-indigo-100">
+                <p class="text-indigo-900 font-black text-sm uppercase tracking-widest">ARISAN PERIODE 2026</p>
+                <p class="text-indigo-600 font-black text-xl uppercase tracking-tighter">TELAH SELESAI</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="text-center">
+                    <p class="text-indigo-600 font-black text-sm uppercase tracking-widest italic mb-1">YANG DAPAT BULAN INI</p>
+                    <p class="text-slate-900 font-black text-2xl uppercase tracking-widest">2 NAMA KELUAR</p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <div id="slot-1" class="flex-1 h-36 bg-slate-50 border-2 border-slate-100 rounded-[2.5rem] flex items-center justify-center p-4 text-center shadow-inner relative overflow-hidden">
+                        <span class="text-lg font-black text-slate-800 uppercase" id="name-1">---</span>
+                    </div>
+                    <div id="slot-2" class="flex-1 h-36 bg-slate-50 border-2 border-slate-100 rounded-[2.5rem] flex items-center justify-center p-4 text-center shadow-inner relative overflow-hidden">
+                        <span class="text-lg font-black text-slate-800 uppercase" id="name-2">---</span>
+                    </div>
+                </div>
+
+                <button id="btn-spin" onclick="spinArisan()" class="w-full py-6 bg-indigo-950 text-white rounded-[2.5rem] font-black text-2xl shadow-2xl active:scale-95 transition-all">
+                    PUTAR SEKARANG
+                </button>
+            </div>
+
+            <div class="space-y-4 pt-4 pb-12">
+                <h3 class="font-black text-slate-800 uppercase text-xs tracking-[0.4em] flex items-center gap-2">
+                    <span class="w-2.5 h-6 bg-indigo-950 rounded-full"></span>
+                    RIWAYAT PEMENANG
+                </h3>
+                <div id="history-list" class="space-y-4"></div>
+            </div>
+        </main>
+
+        <!-- Question Modal (Konfirmasi Tukar) -->
+        <div id="question-modal" class="fixed inset-0 bg-black/80 z-[250] hidden flex items-center justify-center p-6 backdrop-blur-md">
+            <div class="bg-white rounded-[3rem] w-full max-w-sm p-8 shadow-2xl text-center space-y-6">
+                <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-black text-indigo-950 text-xl uppercase tracking-tighter leading-tight">Apakah ada yang mau<br>di tukar namanya?</h3>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-2">Jika TIDAK, data akan langsung dipatenkan.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="handleQuestionResponse(false)" class="bg-slate-100 text-slate-600 py-4 rounded-2xl font-black text-xs uppercase tracking-widest active:scale-95">TIDAK</button>
+                    <button onclick="handleQuestionResponse(true)" class="bg-indigo-600 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg active:scale-95">YA</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Swap Modal (Proses Tukar) -->
+        <div id="swap-modal" class="fixed inset-0 bg-black/80 z-[300] hidden flex items-center justify-center p-6 backdrop-blur-md">
+            <div class="bg-white rounded-[3rem] w-full max-w-sm p-8 shadow-2xl space-y-6">
+                <div class="text-center">
+                    <h3 class="font-black text-indigo-950 text-2xl uppercase tracking-tighter">Proses Tukar</h3>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-1">Pilih nama yang akan diganti</p>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-[10px] font-black text-indigo-600 uppercase mb-3 tracking-wider flex items-center gap-2">
+                            <span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center text-[8px]">1</span>
+                            Dikeluarkan:
+                        </p>
+                        <div class="grid grid-cols-2 gap-2" id="swap-pemenang-options"></div>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] font-black text-indigo-600 uppercase mb-3 tracking-wider flex items-center gap-2">
+                            <span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center text-[8px]">2</span>
+                            Masukan Pengganti:
+                        </p>
+                        <div class="bg-slate-50 rounded-3xl border border-slate-100 max-h-48 overflow-y-auto p-2 space-y-1.5 custom-scroll" id="swap-peserta-list"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3 pt-2">
+                    <button id="btn-execute-swap" disabled onclick="executeSwap()" class="bg-indigo-600 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl disabled:opacity-30 transition-all">
+                        KONFIRMASI & PATEN
+                    </button>
+                    <button onclick="closeSwapModal()" class="text-slate-400 py-2 font-bold text-xs uppercase tracking-widest">Batal</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Laporan Overlay -->
+        <div id="report-overlay" class="fixed inset-0 bg-black/95 z-[400] hidden flex flex-col items-center justify-center p-6 backdrop-blur-xl">
+            <button onclick="closeReport()" class="fixed top-8 right-8 bg-white text-indigo-950 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl z-[410] border-4 border-indigo-950 active:scale-90 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+
+            <div id="report-card" class="rounded-[3.5rem] p-10 text-white text-center shadow-2xl relative border border-white/10 w-full max-w-[380px]">
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-white text-indigo-950 px-8 py-2 rounded-full font-black text-[11px] uppercase tracking-[0.4em] whitespace-nowrap shadow-xl">DOKUMEN ARISAN</div>
+                <h2 class="text-xl font-bold mt-2 uppercase tracking-[0.3em] text-indigo-200">NGIN APDIV ILLA</h2>
+                <h1 class="text-5xl font-black mt-1 uppercase tracking-tighter leading-none italic">ARISAN</h1>
+                
+                <div class="bg-white/5 backdrop-blur-2xl rounded-[2.5rem] p-8 my-8 border border-white/10 shadow-inner">
+                    <p class="text-[11px] font-black uppercase opacity-60 mb-2 tracking-[0.3em]">Bulan Ke-</p>
+                    <p class="text-7xl font-black mb-10" id="report-month">1</p>
+                    <div class="space-y-4">
+                        <div class="bg-white text-indigo-950 py-5 rounded-[1.5rem] font-black text-2xl uppercase shadow-2xl" id="report-win1">---</div>
+                        <div class="bg-white text-indigo-950 py-5 rounded-[1.5rem] font-black text-2xl uppercase shadow-2xl" id="report-win2">---</div>
+                    </div>
+                    <div id="report-swap-info" class="mt-4 text-[9px] font-bold text-amber-300 uppercase tracking-widest italic border-t border-white/10 pt-4 hidden"></div>
+                </div>
+                <div class="flex flex-col gap-2 items-center opacity-40 uppercase font-black tracking-widest">
+                    <p id="report-date" class="text-[10px]"></p>
+                    <p id="report-time" class="text-[10px]"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="admin-panel" class="fixed inset-0 bg-slate-900/95 z-[500] hidden backdrop-blur-md p-6 flex items-center justify-center">
+            <div class="bg-white rounded-[3rem] w-full max-w-sm p-8 shadow-2xl flex flex-col max-h-[85vh]">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-black text-indigo-950 uppercase tracking-tight">Daftar Peserta</h2>
+                    <button onclick="toggleAdmin()" class="bg-slate-100 p-2.5 rounded-full active:scale-90 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="flex-1 border-2 border-slate-50 rounded-[2rem] p-6 bg-slate-50 overflow-hidden flex flex-col">
+                    <textarea id="display-names" readonly class="w-full h-full text-[13px] font-bold bg-transparent text-slate-600 outline-none resize-none custom-scroll leading-loose uppercase"></textarea>
+                </div>
+                <div class="mt-6 flex flex-col gap-2">
+                    <button onclick="resetArisan()" class="w-full text-rose-600 py-3 font-black text-[9px] uppercase tracking-widest opacity-30 hover:opacity-100 transition-opacity">Reset Seluruh Data</button>
+                    <button onclick="toggleAdmin()" class="w-full bg-indigo-950 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] shadow-xl">KEMBALI</button>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="confetti" class="confetti-canvas"></canvas>
+    </div>
+
+    <script>
+        /**
+         * CATATAN: Fitur localStorage (penyimpanan permanen) telah dihapus
+         * agar aplikasi selalu mereset datanya setiap kali halaman dimuat ulang (refresh).
+         */
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTick() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playWin() {
+            const freqs = [523.25, 659.25, 783.99, 1046.50];
+            freqs.forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, audioCtx.currentTime + (i * 0.15));
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime + (i * 0.15));
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i * 0.15) + 0.8);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + (i * 0.15));
+                osc.stop(audioCtx.currentTime + (i * 0.15) + 0.8);
+            });
+        }
+
+        let participants = [];
+        let winnersHistory = [];
+        let isSpinning = false;
+        let lastHistoryId = null;
+        let swapState = { historyId: null, targetOld: null, targetNew: null };
+
+        const defaultNames = [
+            "Pak Yusuf", "Pak Ragil", "Pak Pardi", "Pak Aan", "Pak Supri", 
+            "Pak Desen", "Pak Aini", "Pak Supriyono", "Pak Nandar", "Pak Dedy", 
+            "Pak Gatot", "Pak Kiki", "Pak Supri 2", "Pak Yusuf 2", "Pak Ragil 2", 
+            "Pak Desen 2", "Pak Nandar 2", "Pak Pardi 2", "Pak Dedy 2", "Pak Yusuf 3"
+        ];
+
+        function init() {
+            // Selalu gunakan daftar default setiap kali aplikasi dijalankan
+            participants = defaultNames.map(name => ({ name: name.trim(), won: false }));
+            winnersHistory = [];
+            
+            updateUI();
+            document.getElementById('display-names').value = participants.map((p, i) => `${i+1}. ${p.name}`).join('\n');
+        }
+
+        // Fungsi simpan dinonaktifkan agar tidak ada data yang tersisa di browser
+        function saveData() {
+            // localStorage.setItem('...', ...); // Dihapus agar reset setiap reload
+        }
+
+        function resetArisan() {
+            init();
+        }
+
+        function updateUI() {
+            const wonCount = participants.filter(p => p.won).length;
+            const currentMonth = Math.floor(wonCount / 2) + 1;
+            
+            document.getElementById('stat-total').innerText = participants.length;
+            document.getElementById('stat-won').innerText = wonCount;
+            document.getElementById('stat-rem').innerText = participants.length - wonCount;
+
+            const displayMonth = Math.min(currentMonth, 10);
+            document.getElementById('current-month').innerText = displayMonth;
+
+            const btn = document.getElementById('btn-spin');
+            if (wonCount >= participants.length) {
+                btn.innerText = "ARISAN SELESAI";
+                btn.disabled = true;
+                btn.classList.add('opacity-50');
+                document.getElementById('status-display').classList.add('hidden');
+                document.getElementById('finish-message').classList.remove('hidden');
+            } else {
+                btn.innerText = "PUTAR SEKARANG";
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+                document.getElementById('status-display').classList.remove('hidden');
+                document.getElementById('finish-message').classList.add('hidden');
+            }
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            if (winnersHistory.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 opacity-10 text-[10px] font-black uppercase tracking-[0.5em]">Belum Ada Pemenang</div>`;
+                return;
+            }
+            container.innerHTML = winnersHistory.map(entry => `
+                <div class="bg-white border border-slate-100 rounded-[2.5rem] p-6 shadow-sm space-y-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex-1">
+                            <span class="bg-indigo-50 text-indigo-700 text-[9px] font-black px-4 py-2 rounded-full uppercase tracking-widest italic">BULAN ${entry.month}</span>
+                            <h4 class="font-black text-slate-950 text-lg mt-3 uppercase leading-none">${entry.names[0]} & ${entry.names[1]}</h4>
+                            ${entry.swapInfo ? `<p class="text-[8px] font-bold text-amber-600 mt-2 uppercase tracking-widest leading-relaxed">* ${entry.swapInfo}</p>` : ''}
+                            <p class="text-[9px] font-black text-slate-400 mt-2 uppercase italic tracking-tighter">${entry.timestamp} | ${entry.time || '--:--'} WIB</p>
+                        </div>
+                        <div class="flex flex-col gap-2 pl-4">
+                            <button onclick="openReport(${entry.id})" class="bg-indigo-950 text-white p-4 rounded-3xl shadow-lg active:scale-90 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                            </button>
+                            <div class="bg-slate-100 text-slate-400 p-3 rounded-2xl font-black text-[9px] uppercase text-center cursor-default tracking-tighter shadow-inner">PATEN</div>
+                        </div>
+                    </div>
+                </div>
+            `).reverse().join('');
+        }
+
+        function handleQuestionResponse(wantsToSwap) {
+            document.getElementById('question-modal').classList.add('hidden');
+            if (wantsToSwap) {
+                openSwapModal(lastHistoryId);
+            } else {
+                const idx = winnersHistory.findIndex(h => h.id === lastHistoryId);
+                if (idx !== -1) winnersHistory[idx].isLocked = true;
+                updateUI();
+                openReport(lastHistoryId);
+            }
+        }
+
+        function openSwapModal(id) {
+            const entry = winnersHistory.find(h => h.id === id);
+            if (!entry) return;
+            swapState = { historyId: id, targetOld: null, targetNew: null };
+            document.getElementById('swap-modal').classList.remove('hidden');
+            
+            const optionsBox = document.getElementById('swap-pemenang-options');
+            optionsBox.innerHTML = entry.names.map(name => `
+                <button onclick="selectOldWinner('${name}')" id="btn-old-${name.replace(/\s+/g, '')}" class="old-winner-btn bg-slate-50 border-2 border-slate-100 p-4 rounded-3xl text-[11px] font-black uppercase text-slate-500 transition-all">
+                    ${name}
+                </button>
+            `).join('');
+
+            const listOld = document.getElementById('swap-peserta-list');
+            const active = participants.filter(p => !p.won);
+            listOld.innerHTML = active.length === 0 ? '<p class="text-center py-6 text-[10px] font-black opacity-20 uppercase">Semua sudah menang</p>' : active.map(p => `
+                <button onclick="selectNewWinner('${p.name}')" id="btn-new-${p.name.replace(/\s+/g, '')}" class="new-winner-btn w-full text-left p-4 rounded-2xl text-[11px] font-black uppercase text-slate-700 bg-white border border-slate-100 transition-all">
+                    ${p.name}
+                </button>
+            `).join('');
+            
+            checkSwapReady();
+        }
+
+        function selectOldWinner(name) {
+            swapState.targetOld = name;
+            document.querySelectorAll('.old-winner-btn').forEach(b => {
+                b.classList.remove('bg-rose-50', 'border-rose-500', 'text-rose-700', 'shadow-sm');
+                b.classList.add('bg-slate-50', 'border-slate-100', 'text-slate-500');
+            });
+            const btn = document.getElementById(`btn-old-${name.replace(/\s+/g, '')}`);
+            btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-700', 'shadow-sm');
+            btn.classList.remove('bg-slate-50', 'border-slate-100', 'text-slate-500');
+            checkSwapReady();
+        }
+
+        function selectNewWinner(name) {
+            swapState.targetNew = name;
+            document.querySelectorAll('.new-winner-btn').forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-lg', 'scale-[1.03]');
+                b.classList.add('bg-white', 'text-slate-700', 'border-slate-100');
+            });
+            const btn = document.getElementById(`btn-new-${name.replace(/\s+/g, '')}`);
+            btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-lg', 'scale-[1.03]');
+            btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-100');
+            checkSwapReady();
+        }
+
+        function checkSwapReady() {
+            const btn = document.getElementById('btn-execute-swap');
+            btn.disabled = !(swapState.targetOld && swapState.targetNew);
+        }
+
+        function executeSwap() {
+            const { historyId, targetOld, targetNew } = swapState;
+            const pOldIdx = participants.findIndex(p => p.name === targetOld);
+            const pNewIdx = participants.findIndex(p => p.name === targetNew);
+            const hIdx = winnersHistory.findIndex(h => h.id === historyId);
+
+            if (pOldIdx !== -1 && pNewIdx !== -1 && hIdx !== -1) {
+                participants[pOldIdx].won = false;
+                participants[pNewIdx].won = true;
+                const nIdx = winnersHistory[hIdx].names.indexOf(targetOld);
+                winnersHistory[hIdx].names[nIdx] = targetNew;
+                winnersHistory[hIdx].swapInfo = `DITUKAR: ${targetOld} GANTI DENGAN ${targetNew}`;
+                winnersHistory[hIdx].isLocked = true;
+                
+                updateUI();
+                closeSwapModal();
+                openReport(historyId);
+            }
+        }
+
+        function closeSwapModal() { 
+            document.getElementById('swap-modal').classList.add('hidden'); 
+            const hIdx = winnersHistory.findIndex(h => h.id === lastHistoryId);
+            if (hIdx !== -1) winnersHistory[hIdx].isLocked = true;
+            openReport(lastHistoryId);
+        }
+
+        function openReport(id) {
+            const entry = winnersHistory.find(h => h.id === id);
+            if (!entry) return;
+            document.getElementById('report-month').innerText = entry.month;
+            document.getElementById('report-win1').innerText = entry.names[0];
+            document.getElementById('report-win2').innerText = entry.names[1];
+            document.getElementById('report-date').innerText = entry.timestamp;
+            document.getElementById('report-time').innerText = `JAM ${entry.time || '--:--'} WIB`;
+            
+            const swapInfoEl = document.getElementById('report-swap-info');
+            if (entry.swapInfo) {
+                swapInfoEl.innerText = entry.swapInfo;
+                swapInfoEl.classList.remove('hidden');
+            } else {
+                swapInfoEl.classList.add('hidden');
+            }
+            
+            document.getElementById('report-overlay').classList.remove('hidden');
+        }
+
+        function closeReport() { document.getElementById('report-overlay').classList.add('hidden'); }
+        function toggleAdmin() { document.getElementById('admin-panel').classList.toggle('hidden'); }
+
+        function spinArisan() {
+            if (isSpinning) return;
+            const active = participants.filter(p => !p.won);
+            if (active.length < 2) return;
+            
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            isSpinning = true;
+            document.getElementById('btn-spin').disabled = true;
+            document.getElementById('slot-1').classList.add('spinning');
+            document.getElementById('slot-2').classList.add('spinning');
+            
+            let timer = 0;
+            const interval = setInterval(() => {
+                document.getElementById('name-1').innerText = active[Math.floor(Math.random()*active.length)].name;
+                document.getElementById('name-2').innerText = active[Math.floor(Math.random()*active.length)].name;
+                playTick();
+                if (++timer > 25) { clearInterval(interval); finishSpin(active); }
+            }, 100);
+        }
+
+        function finishSpin(active) {
+            const win = [...active].sort(() => 0.5 - Math.random()).slice(0,2);
+            participants.forEach(p => { if (p.name === win[0].name || p.name === win[1].name) p.won = true; });
+            const wonTotal = participants.filter(p => p.won).length;
+            const now = new Date();
+            
+            const newHistory = {
+                id: Date.now(),
+                month: Math.floor(wonTotal / 2),
+                names: [win[0].name, win[1].name],
+                timestamp: now.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}),
+                time: now.toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit', hour12: false}),
+                isLocked: false,
+                swapInfo: null
+            };
+            
+            lastHistoryId = newHistory.id;
+            winnersHistory.push(newHistory);
+            
+            document.getElementById('name-1').innerText = win[0].name;
+            document.getElementById('name-2').innerText = win[1].name;
+            document.getElementById('slot-1').classList.remove('spinning');
+            document.getElementById('slot-2').classList.remove('spinning');
+            playWin();
+            runConfetti();
+            
+            setTimeout(() => { 
+                isSpinning = false; 
+                updateUI();
+                document.getElementById('question-modal').classList.remove('hidden');
+            }, 1000);
+        }
+
+        function runConfetti() {
+            const canvas = document.getElementById('confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let p = Array.from({length: 100}, () => ({
+                x: Math.random()*canvas.width, y: -20,
+                c: `hsl(${Math.random()*360}, 90%, 50%)`,
+                s: Math.random()*6+6, v: Math.random()*5+5
+            }));
+            function frame() {
+                ctx.clearRect(0,0,canvas.width, canvas.height);
+                p.forEach(i => { i.y += i.v; ctx.fillStyle = i.c; ctx.fillRect(i.x, i.y, i.s, i.s); });
+                p = p.filter(i => i.y < canvas.height);
+                if (p.length > 0) requestAnimationFrame(frame);
+            }
+            frame();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+
